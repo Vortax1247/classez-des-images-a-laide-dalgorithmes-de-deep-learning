@@ -1,49 +1,67 @@
-Classification d'images (Deep Learning)
+Classification de races de chiens (Deep Learning)
 
-Modèle de classification d'images par CNN, avec Transfer Learning et fine-tuning.
+Algorithme de classification d'images par CNN, comparant un réseau entraîné from scratch et plusieurs approches de Transfer Learning, pour prédire la race d'un chien à partir d'une photo.
+
+🔗 Repo : github.com/Vortax1247/Classez-des-images-deep-learning
 
 Contexte
 
-[À compléter : quelles images ? Combien de classes ? Quel est l'objectif métier — reconnaissance de produits, tri automatique, détection de défauts ?]
+Une association de protection animale accumule depuis plusieurs années des photos de chiens pensionnaires, sans avoir le temps de les indexer par race. L'objectif est de développer un algorithme capable de reconnaître automatiquement la race d'un chien sur une photo, pour accélérer ce travail d'indexation.
 
 Données
 
 
-Source : [nom du dataset / origine]
-Taille : [nombre d'images, nombre de classes, répartition train/val/test]
+Source : Stanford Dogs Dataset
+Cible : classification multi-classe par race de chien
 
 
 Méthodologie
 
 
-Préparation des données — redimensionnement, normalisation, augmentation de données (rotation, flip, zoom...).
-Transfer Learning — utilisation d'EfficientNet pré-entraîné sur ImageNet comme extracteur de features, couches de classification ré-entraînées sur le dataset cible.
-Fine-tuning — dégel progressif des dernières couches du réseau pré-entraîné pour affiner la représentation aux spécificités du dataset.
+Prétraitement des images — redimensionnement, techniques de preprocessing spécifiques aux images (whitening, equalization).
+Data Augmentation — mirroring, cropping, et autres transformations pour enrichir le jeu d'entraînement et limiter le sur-apprentissage.
+Deux approches de modélisation comparées (temps de traitement et performance) :
+
+CNN construit from scratch, en s'inspirant d'architectures existantes, avec optimisation des hyperparamètres (couches, compilation, exécution).
+Transfer Learning, en comparant plusieurs réseaux pré-entraînés sur ImageNet : ResNet50, MobileNet, EfficientNetB0 — réentraînement des dernières couches pour prédire les races cibles.
+
+
+
+Fine-tuning — sur le modèle EfficientNet retenu : entraînement de toutes les couches avec un RandomSearch sur les hyperparamètres, puis application de la Data Augmentation sur le modèle final.
 
 
 Résultats
 
-MétriqueValeurAccuracy (test)[valeur][F1-score / autre métrique pertinente][valeur]
+Comparaison des architectures de Transfer Learning (accuracy et loss, train vs validation) :
 
-[Ajoutez ici : matrice de confusion, courbe d'apprentissage (loss/accuracy par epoch), exemples de prédictions correctes/erronées]
+ModèleComportement observéResNet50Bon accuracy train/validation, mais loss élevée et proche entre train et validationEfficientNetB0Meilleur accuracy des trois, loss train très faible mais nette remontée en validation (signe de sur-apprentissage avant fine-tuning)MobileNetAccuracy proche d'EfficientNet, mais loss en validation la plus élevée des trois
+
+Fine-tuning (réentraînement de toutes les couches d'EfficientNet + RandomSearch) : réduction du sur-apprentissage par rapport au Transfer Learning simple, mais accuracy encore limitée (~0.30 en validation) à ce stade.
+
+Modèle final retenu : EfficientNetB0 + Data Augmentation, qui donne les meilleurs résultats globaux :
+
+MétriqueValeurval_accuracy0.8741val_loss0.4488
+
+La Data Augmentation a permis un gain de performance net par rapport au Transfer Learning simple et au fine-tuning seul, en réduisant l'écart entre les courbes d'entraînement et de validation.
 
 Structure du repo
 
-├── data/
-├── notebooks/
-├── src/
-├── requirements.txt
+├── Hummel_Adrien_1_notebook_062023.ipynb        # notebook d'expérimentation (non nettoyé)
+├── Hummel_Adrien_2_programme_062023.ipynb        # programme : image en entrée → race prédite en sortie
+├── Hummel_Adrien_3_présentation_062023.pptx      # support de soutenance
+├── test.jpg                                       # image d'exemple pour tester le programme
 └── README.md
 
 Lancer le projet
 
-bashgit clone https://github.com/Vortax1247/[nom-du-repo].git
-cd [nom-du-repo]
+bashgit clone https://github.com/Vortax1247/Classez-des-images-deep-learning.git
+cd Classez-des-images-deep-learning
 pip install -r requirements.txt
-jupyter notebook notebooks/classification_images.ipynb
+jupyter notebook Hummel_Adrien_2_programme_062023.ipynb
 
 Pistes d'amélioration
 
 
-[ex. tester d'autres architectures pré-entraînées (ResNet, ViT)]
-[ex. déployer le modèle via une API légère (FastAPI, BentoML)]
+pousser davantage le fine-tuning (learning rate très faible, plus d'epochs) pour améliorer le modèle avant Data Augmentation
+tester des architectures plus récentes (EfficientNetV2, ViT)
+déployer le modèle final via une API légère (FastAPI, BentoML) pour une utilisation directe par l'association
